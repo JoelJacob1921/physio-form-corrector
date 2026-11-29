@@ -55,6 +55,13 @@ A window opens with your live webcam feed. Click the window and press `q` to qui
 > On the first run, your computer may ask for camera permission. Click **Allow**, then run the command again. (macOS: System Settings → Privacy & Security → Camera. Windows: Settings → Privacy & security → Camera.)
 > If you have an iPhone nearby, macOS may list it as a camera too. If the wrong camera opens, change `CAMERA_INDEX` at the top of `src/main.py`.
 
+To run the tests:
+
+```bash
+pytest
+```
+
+
 
 ## Diagrams
 
