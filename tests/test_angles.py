@@ -2,7 +2,7 @@
 
 import pytest
 
-from angles import calculate_angle
+from angles import AngleSmoother, calculate_angle
 
 
 def test_l_shape_is_90_degrees():
@@ -30,3 +30,18 @@ def test_swapping_outer_points_gives_same_angle():
 def test_overlapping_points_raise_an_error():
     with pytest.raises(ValueError):
         calculate_angle((0, 0), (0, 0), (1, 1))
+
+
+def test_smoother_averages_recent_readings():
+    smoother = AngleSmoother(window_size=3)
+    smoother.update(100)
+    smoother.update(110)
+    assert smoother.update(120) == pytest.approx(110)
+
+
+def test_smoother_forgets_old_readings():
+    # Once the window is full, the oldest reading should drop out of the average.
+    smoother = AngleSmoother(window_size=2)
+    smoother.update(0)
+    smoother.update(100)
+    assert smoother.update(100) == pytest.approx(100)

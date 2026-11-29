@@ -4,7 +4,8 @@ import sys
 import time
 
 import cv2
-from pose import PoseDetector, draw_skeleton
+from angles import AngleSmoother, calculate_angle
+from pose import PoseDetector, draw_skeleton, get_facing_side_joints
 
 
 CAMERA_INDEX = 0
@@ -31,6 +32,17 @@ def open_camera(index):
     return camera
 
 
+def show_angles(frame, elbow_angle, body_line_angle, knee_angle):
+    """Write the current joint angles in the corner so we can see exactly what the app is measuring."""
+    lines = [
+        f"Elbow: {elbow_angle:.0f}",
+        f"Body line: {body_line_angle:.0f}",
+        f"Knee: {knee_angle:.0f}",
+    ]
+    for row, text in enumerate(lines):
+        cv2.putText(frame, text, (20, 40 + row * 35), cv2.FONT_HERSHEY_SIMPLEX, 1, TEXT_COLOR, 2)
+
+
 def main():
     camera = open_camera(CAMERA_INDEX)
     try:
@@ -42,12 +54,16 @@ def main():
         print(error)
         sys.exit(1)
 
+    # Each angle has its own smoother, since each one keeps a memory of recent readings.
+    elbow_smoother = AngleSmoother()
+    body_line_smoother = AngleSmoother()
+    knee_smoother = AngleSmoother()
     failed_reads = 0
     while True:
         frame_ok, frame = camera.read()
         if not frame_ok:
             # macOS cameras return empty frames instantly while warming up, so we
-            # pause between retries and only give up after ~3 seconds of failures.
+            # pause between retries and only give up after around 3 seconds of failures.
             failed_reads += 1
             if failed_reads >= MAX_FAILED_READS:
                 print("Lost the camera feed. Exiting.")
@@ -66,6 +82,20 @@ def main():
                         cv2.FONT_HERSHEY_SIMPLEX, 1, TEXT_COLOR, 2)
         else:
             draw_skeleton(frame, landmarks)
+            height, width = frame.shape[:2]
+            joints = get_facing_side_joints(landmarks, width, height)
+            elbow_angle = elbow_smoother.update(
+                calculate_angle(joints["shoulder"], joints["elbow"], joints["wrist"])
+            )
+            body_line_angle = body_line_smoother.update(
+                calculate_angle(joints["shoulder"], joints["hip"], joints["ankle"])
+            )
+            knee_angle = knee_smoother.update(
+                calculate_angle(joints["hip"], joints["knee"], joints["ankle"])
+            )
+            show_angles(frame, elbow_angle, body_line_angle, knee_angle)
+
+
 
         cv2.imshow(WINDOW_NAME, frame)
 

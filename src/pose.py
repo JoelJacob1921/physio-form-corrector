@@ -15,7 +15,11 @@ JOINT_COLOR = (0, 0, 255)  # red
 # Points the model is less than 50% sure it can see are skipped, so we don't draw
 # limbs it is only guessing at (like the arm hidden on the far side of the body).
 MIN_VISIBILITY = 0.5
-
+# MediaPipe's landmark numbers for the joints we are using, on each side of the body.
+JOINT_IDS = {
+    "left": {"shoulder": 11, "elbow": 13, "wrist": 15, "hip": 23, "knee": 25, "ankle": 27},
+    "right": {"shoulder": 12, "elbow": 14, "wrist": 16, "hip": 24, "knee": 26, "ankle": 28},
+}
 class PoseDetector:
     """Wraps MediaPipe's Pose Landmarker so the rest of the app can just ask for landmarks."""
 
@@ -73,3 +77,17 @@ def draw_skeleton(frame, landmarks):
             cv2.circle(frame, point, 4, JOINT_COLOR, -1)  
    
 
+def get_facing_side_joints(landmarks, frame_width, frame_height):
+    """Return the pixel position of each joint on whichever side of the body faces the camera."""
+    # From the side, one arm and leg are partly hidden behind the body. The model still guesses
+    # where they are, so we use the side it's more confident about instead of trusting its guesses.
+    def total_visibility(side):
+        return sum((landmarks[i].visibility or 0.0) for i in JOINT_IDS[side].values())
+
+    facing_side = max(JOINT_IDS, key=total_visibility)
+    # Angles have to be measured in pixels, not 0-1 fractions: the frame is wider than it is
+    # tall, so using fractions would squash the shape and give wrong angles.
+    return {
+        joint: (landmarks[i].x * frame_width, landmarks[i].y * frame_height)
+        for joint, i in JOINT_IDS[facing_side].items()
+    }
