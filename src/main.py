@@ -5,6 +5,7 @@ import time
 
 import cv2
 from angles import AngleSmoother, calculate_angle
+from feedback import PushUpTracker
 from pose import PoseDetector, draw_skeleton, get_facing_side_joints
 
 
@@ -43,6 +44,15 @@ def show_angles(frame, elbow_angle, body_line_angle, knee_angle):
         cv2.putText(frame, text, (20, 40 + row * 35), cv2.FONT_HERSHEY_SIMPLEX, 1, TEXT_COLOR, 2)
 
 
+def show_progress(frame, reps, message):
+    """Show the rep count and the latest message along the bottom of the frame."""
+    # Measured from the bottom edge so it stays out of the way of the angles in the top corner,
+    # whatever size the camera's frames are.
+    height = frame.shape[0]
+    cv2.putText(frame, f"Reps: {reps}", (20, height - 60), cv2.FONT_HERSHEY_SIMPLEX, 1.2, TEXT_COLOR, 3)
+    cv2.putText(frame, message, (20, height - 20), cv2.FONT_HERSHEY_SIMPLEX, 1, TEXT_COLOR, 2)
+
+
 def main():
     camera = open_camera(CAMERA_INDEX)
     try:
@@ -58,6 +68,7 @@ def main():
     elbow_smoother = AngleSmoother()
     body_line_smoother = AngleSmoother()
     knee_smoother = AngleSmoother()
+    push_up_tracker = PushUpTracker()
     failed_reads = 0
     while True:
         frame_ok, frame = camera.read()
@@ -93,10 +104,12 @@ def main():
             knee_angle = knee_smoother.update(
                 calculate_angle(joints["hip"], joints["knee"], joints["ankle"])
             )
+            push_up_tracker.update(elbow_angle)
+
             show_angles(frame, elbow_angle, body_line_angle, knee_angle)
 
 
-
+        show_progress(frame, push_up_tracker.reps, push_up_tracker.message)
         cv2.imshow(WINDOW_NAME, frame)
 
         # waitKey also gives OpenCV time to redraw the window; without it the window stays blank.
@@ -111,3 +124,4 @@ def main():
 # Only run main() when this file is run directly, so importing it elsewhere won't start the webcam.
 if __name__ == "__main__":
     main()
+
