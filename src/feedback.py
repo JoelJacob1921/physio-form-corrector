@@ -10,7 +10,7 @@ from config import (
 )
 
 HIPS_MESSAGE = "Fix YO BUTT TWIN"
-KNEES_MESSAGE = "KEEP DEM LEGS STRAIGHT"
+KNEES_MESSAGE = "KEEP THEM LEGS STRAIGHT"
 
 class PushUpTracker:
     """Counts push-ups by following the elbow angle through the stages of each rep. It also flags reps
