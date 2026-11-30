@@ -15,6 +15,7 @@ QUIT_KEY = "q"
 MAX_FAILED_READS = 30
 RETRY_DELAY_SECONDS = 0.1
 TEXT_COLOR = (0, 0, 255)  
+MESSAGE_DISPLAY_SECONDS = 1.5
 # red (OpenCV uses BGR, so red comes last)
 
 
@@ -44,13 +45,23 @@ def show_angles(frame, elbow_angle, body_line_angle, knee_angle):
         cv2.putText(frame, text, (20, 40 + row * 35), cv2.FONT_HERSHEY_SIMPLEX, 1, TEXT_COLOR, 2)
 
 
-def show_progress(frame, reps, message):
-    """Show the rep count and the latest message along the bottom of the frame."""
-    # Measured from the bottom edge so it stays out of the way of the angles in the top corner,
-    # whatever size the camera's frames are.
-    height = frame.shape[0]
-    cv2.putText(frame, f"Reps: {reps}", (20, height - 60), cv2.FONT_HERSHEY_SIMPLEX, 1.2, TEXT_COLOR, 3)
-    cv2.putText(frame, message, (20, height - 20), cv2.FONT_HERSHEY_SIMPLEX, 1, TEXT_COLOR, 2)
+def show_progress(frame, reps, message, message_time):
+    """Show a big rep count in the corner and pop corrections up in the middle of the screen."""
+    height, width = frame.shape[:2]
+    draw_outlined_text(frame, str(reps), (20, height - 40), scale=4, thickness=8)
+
+    # Corrections show in the middle for a moment, then clear so the screen doesn't stay cluttered.
+    # After a good rep the message is just the count, which the corner already shows.
+    recently_said = time.monotonic() - message_time < MESSAGE_DISPLAY_SECONDS
+    if recently_said and message != str(reps):
+        (text_width, text_height), _ = cv2.getTextSize(message, cv2.FONT_HERSHEY_SIMPLEX, 2, 5)
+        centered = ((width - text_width) // 2, (height + text_height) // 2)
+        draw_outlined_text(frame, message, centered, scale=2, thickness=5)
+
+def draw_outlined_text(frame, text, position, scale, thickness):
+    """Draw text with a thick black outline so it stays readable on light or dark backgrounds."""
+    cv2.putText(frame, text, position, cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), thickness + 4)
+    cv2.putText(frame, text, position, cv2.FONT_HERSHEY_SIMPLEX, scale, TEXT_COLOR, thickness)
 
 
 def main():
@@ -109,7 +120,7 @@ def main():
             show_angles(frame, elbow_angle, body_line_angle, knee_angle)
 
 
-        show_progress(frame, push_up_tracker.reps, push_up_tracker.message)
+        show_progress(frame, push_up_tracker.reps, push_up_tracker.message, push_up_tracker.message_time)
         cv2.imshow(WINDOW_NAME, frame)
 
         # waitKey also gives OpenCV time to redraw the window; without it the window stays blank.
