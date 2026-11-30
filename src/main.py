@@ -115,7 +115,7 @@ def main():
             knee_angle = knee_smoother.update(
                 calculate_angle(joints["hip"], joints["knee"], joints["ankle"])
             )
-            push_up_tracker.update(elbow_angle)
+            push_up_tracker.update(elbow_angle, body_line_angle, knee_angle)
 
             show_angles(frame, elbow_angle, body_line_angle, knee_angle)
 
