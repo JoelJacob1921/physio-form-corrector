@@ -5,6 +5,7 @@ import time
 
 import cv2
 from angles import AngleSmoother, calculate_angle
+from audio import Speaker
 from feedback import PushUpTracker
 from pose import PoseDetector, draw_skeleton, get_facing_side_joints
 
@@ -80,6 +81,8 @@ def main():
     body_line_smoother = AngleSmoother()
     knee_smoother = AngleSmoother()
     push_up_tracker = PushUpTracker()
+    speaker = Speaker()
+    last_spoken_time = 0.0
     failed_reads = 0
     while True:
         frame_ok, frame = camera.read()
@@ -121,6 +124,9 @@ def main():
 
 
         show_progress(frame, push_up_tracker.reps, push_up_tracker.message, push_up_tracker.message_time)
+        if push_up_tracker.message_time != last_spoken_time:
+            speaker.speak(push_up_tracker.message)
+            last_spoken_time = push_up_tracker.message_time
         cv2.imshow(WINDOW_NAME, frame)
 
         # waitKey also gives OpenCV time to redraw the window; without it the window stays blank.
