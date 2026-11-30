@@ -128,7 +128,7 @@ pytest
 
 ## How I Built This
 
-I've always been really interested in physical therapy and I wanted to make something where I could expand my horizons on the capabilities of combining technical aspects and real world needs. I originally had this idea but never got the chance to build it. After watching multiple youtube videos of similar ideas (mainly squats), I decided I could make this for push-ups since many, including me when I was younger, didn't have correct form. I studied mediaPose and OpenCV, looking into how I can integrate them to fit my needs. I definitely had a lot of fun making this, with my next step being adding my own audio cues. I hope to eventually expand this to something more technical like shooting a basketball. 
+I've always been really interested in physical therapy and I wanted to make something where I could expand my horizons on the capabilities of combining technical aspects and real world needs. I originally had this idea but never got the chance to build it. After watching multiple youtube videos of similar ideas (mainly squats), I decided I could make this for push-ups since many, including me when I was younger, didn't have correct form. I studied MediaPipe Pose and OpenCV, looking into how I can integrate them to fit my needs. I definitely had a lot of fun making this, with my next step being adding my own audio cues. I hope to eventually expand this to something more technical like shooting a basketball. 
 
 ## Demo
 
