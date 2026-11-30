@@ -38,3 +38,12 @@ def test_rep_with_sagging_hips_counts_but_is_flagged():
     assert tracker.reps == 1
     assert tracker.flagged_reps == 1
     assert tracker.fault_counts == {HIPS_MESSAGE: 1}
+
+
+def test_summary_lists_reps_and_problems():
+    tracker = PushUpTracker()
+    for elbow_angle in [170, 80, 170]:
+        tracker.update(elbow_angle, body_line_angle=120)
+    summary = tracker.summary()
+    assert "1 reps (0 with good form)" in summary
+    assert HIPS_MESSAGE in summary
