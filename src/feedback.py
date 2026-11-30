@@ -28,6 +28,14 @@ class PushUpTracker:
         self._in_rep = False
         self._reached_bottom = False
         self._faults_this_rep = set()  
+
+    def summary(self):
+        """Return an end-of-set report: total reps, how many had good form, and what to work on."""
+        good_reps = self.reps - self.flagged_reps
+        lines = [f"Set complete: {self.reps} reps ({good_reps} with good form)"]
+        for fault, count in sorted(self.fault_counts.items()):
+            lines.append(f"  - {fault}: {count} rep(s)")
+        return "\n".join(lines)
     
     def _set_message(self, text):
         # Recording when each message was said lets the screen (and later the voice) tell a
@@ -39,9 +47,11 @@ class PushUpTracker:
         """Feed in the latest angles; updates the count, flags, and message when a rep finishes."""
         if not self._in_rep:
             # Stage 1: at the top. We wait here until the arms clearly start bending.
-            if elbow_angle < REP_START_ELBOW_ANGLE:
-                self._start_rep()
-            return
+            if elbow_angle >= REP_START_ELBOW_ANGLE:
+                return
+            # a fast rep can bend past the start ad reach the bottom in a frame
+            # so after starting the rep, we check the same frame below 
+            self._start_rep()
 
         # Stage 2: on the way down (or back up). Note if they got deep enough and watch their form.
         if elbow_angle < BOTTOM_ELBOW_ANGLE:

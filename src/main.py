@@ -130,9 +130,9 @@ def main():
     camera.release()
     cv2.destroyAllWindows()
     detector.close()
+    print(push_up_tracker.summary())
 
-
-# Only run main() when this file is run directly, so importing it elsewhere won't start the webcam.
+# it only runs main directly from here, so importing it anywhere else won't start the webcam.
 if __name__ == "__main__":
     main()
 
