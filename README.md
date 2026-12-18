@@ -132,4 +132,4 @@ I've always been really interested in physical therapy and I wanted to make some
 
 ## Demo
 
-[Video walkthrough]()
+[Video walkthrough](https://studio.youtube.com/video/lQcoPN_wQL0/edit)
